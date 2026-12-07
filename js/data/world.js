@@ -116,10 +116,10 @@ const WORLD_ZONES = {
     ],
     enemies: [
       { x: tP(230, 420)[0], y: tP(230, 420)[1], name: 'Ombra Errante', color: '#80d8ff', style: 'dash', glyph: '*', hp: 34, souls: 20 },
-      { x: tP(580, 362)[0], y: tP(580, 362)[1], name: 'Spettro del Ponte', color: '#90caf9', style: 'ring', glyph: '◊', hp: 36, souls: 24 },
+      { x: tP(580, 362)[0], y: tP(580, 362)[1], name: 'Druida Corazzata', sprite: 'druida_corazzato', color: '#82964c', style: 'druid', hp: 52, souls: 28, r: 20, speed: 68, armor: 0.2 },
       { x: tP(920, 315)[0], y: tP(920, 315)[1], name: 'Lupo Spoglio', hp: 30, souls: 18, style: 'wolf', sprite: 'lupo', color: '#b0bec5', r: 16, speed: 150 },
       { x: tP(1000, 370)[0], y: tP(1000, 370)[1], name: 'Lupo Spoglio', hp: 30, souls: 18, style: 'wolf', sprite: 'lupo', color: '#b0bec5', r: 16, speed: 150 },
-      { x: tP(1090, 445)[0], y: tP(1090, 445)[1], name: 'Arciere del Guado', hp: 30, souls: 26, style: 'archer', color: '#a5d6a7', r: 15, speed: 92 }
+      { x: tP(1090, 445)[0], y: tP(1090, 445)[1], name: 'Folletto Arciere Corazzato', hp: 34, souls: 26, style: 'archer', sprite: 'folletto_arciere', color: '#78915c', r: 16, speed: 94 }
     ]
   },
 
@@ -179,9 +179,9 @@ const WORLD_ZONES = {
     enemies: [
       { x: tP(520, 330)[0], y: tP(520, 330)[1], name: 'Lupo Grigio', hp: 32, souls: 18, style: 'wolf', sprite: 'lupo', color: '#b0bec5', r: 16, speed: 150 },
       { x: tP(760, 485)[0], y: tP(760, 485)[1], name: 'Lupo Grigio', hp: 32, souls: 18, style: 'wolf', sprite: 'lupo', color: '#b0bec5', r: 16, speed: 150 },
-      { x: tP(900, 420)[0], y: tP(900, 420)[1], name: 'Uomo del Bosco', hp: 78, souls: 40, style: 'woodman', color: '#bca27a', r: 22, speed: 62, armor: 0.4 },
-      { x: tP(940, 345)[0], y: tP(940, 345)[1], name: 'Arciere delle Lanterne', hp: 32, souls: 28, style: 'archer', color: '#a5d6a7', r: 15, speed: 92 },
-      { x: tP(640, 260)[0], y: tP(640, 260)[1], name: 'Spettro della Radura', color: '#80cbc4', style: 'ring', glyph: '◊', hp: 40, souls: 26 },
+      { x: tP(900, 420)[0], y: tP(900, 420)[1], name: 'Folletto Guerriero Corazzato', hp: 72, souls: 40, style: 'warrior', sprite: 'folletto_guerriero', color: '#9a8f78', r: 20, speed: 72, armor: 0.3 },
+      { x: tP(940, 345)[0], y: tP(940, 345)[1], name: 'Folletto Arciere Corazzato', hp: 36, souls: 28, style: 'archer', sprite: 'folletto_arciere', color: '#78915c', r: 16, speed: 96 },
+      { x: tP(640, 260)[0], y: tP(640, 260)[1], name: 'Druida Corazzata', sprite: 'druida_corazzato', color: '#82964c', style: 'druid', hp: 58, souls: 32, r: 20, speed: 68, armor: 0.22 },
       { x: tP(450, 500)[0], y: tP(450, 500)[1], name: 'Fuoco Fatuo', color: '#a5ffd6', style: 'blink', glyph: '~', hp: 30, souls: 22 }
     ]
   },
@@ -236,10 +236,10 @@ const WORLD_ZONES = {
     ],
     enemies: [
       { x: tP(285, 445)[0], y: tP(285, 445)[1], name: 'Lupo Nero', hp: 34, souls: 20, style: 'wolf', sprite: 'lupo', color: '#90a4ae', r: 16, speed: 150 },
-      { x: tP(600, 335)[0], y: tP(600, 335)[1], name: 'Guardiano della Corteccia', hp: 84, souls: 44, style: 'woodman', color: '#bca27a', r: 22, speed: 62, armor: 0.4 },
-      { x: tP(780, 430)[0], y: tP(780, 430)[1], name: 'Uomo del Bosco', hp: 80, souls: 42, style: 'woodman', color: '#bca27a', r: 22, speed: 62, armor: 0.4 },
-      { x: tP(890, 300)[0], y: tP(890, 300)[1], name: 'Arciere dell\'Edicola', hp: 34, souls: 28, style: 'archer', color: '#a5d6a7', r: 15, speed: 92 },
-      { x: tP(1000, 470)[0], y: tP(1000, 470)[1], name: 'Cacciatore del Sentiero', hp: 34, souls: 28, style: 'archer', color: '#a5d6a7', r: 15, speed: 92 }
+      { x: tP(600, 335)[0], y: tP(600, 335)[1], name: 'Druida Corazzata', hp: 64, souls: 44, style: 'druid', sprite: 'druida_corazzato', color: '#82964c', r: 21, speed: 66, armor: 0.24 },
+      { x: tP(780, 430)[0], y: tP(780, 430)[1], name: 'Folletto Guerriero Corazzato', hp: 76, souls: 42, style: 'warrior', sprite: 'folletto_guerriero', color: '#9a8f78', r: 20, speed: 74, armor: 0.3 },
+      { x: tP(890, 300)[0], y: tP(890, 300)[1], name: 'Folletto Arciere Corazzato', hp: 38, souls: 28, style: 'archer', sprite: 'folletto_arciere', color: '#78915c', r: 16, speed: 96 },
+      { x: tP(1000, 470)[0], y: tP(1000, 470)[1], name: 'Folletto Arciere Corazzato', hp: 38, souls: 28, style: 'archer', sprite: 'folletto_arciere', color: '#78915c', r: 16, speed: 96 }
     ]
   },
 
@@ -287,11 +287,11 @@ const WORLD_ZONES = {
       { x: tP(650, 640)[0], y: tP(650, 640)[1], r: 40, to: 'tut_3', sx: tP(645, 585)[0], sy: tP(645, 585)[1], label: 'Soglia del Guardiano (3/3)' }
     ],
     enemies: [
-      { x: tP(280, 250)[0], y: tP(280, 250)[1], name: 'Occhio delle Mura', color: '#ce93d8', style: 'sniper', glyph: '†', hp: 38, souls: 26 },
+      { x: tP(280, 250)[0], y: tP(280, 250)[1], name: 'Druida Corazzata', sprite: 'druida_corazzato', color: '#82964c', style: 'druid', hp: 58, souls: 30, r: 20, speed: 68, armor: 0.22 },
       { x: tP(400, 340)[0], y: tP(400, 340)[1], name: 'Lupo del Cortile', hp: 34, souls: 20, style: 'wolf', sprite: 'lupo', color: '#b0bec5', r: 16, speed: 150 },
-      { x: tP(420, 475)[0], y: tP(420, 475)[1], name: 'Eco del Salice', color: '#a5ffd6', style: 'ring', glyph: '◊', hp: 36, souls: 24 },
+      { x: tP(420, 475)[0], y: tP(420, 475)[1], name: 'Folletto Guerriero Corazzato', sprite: 'folletto_guerriero', color: '#9a8f78', style: 'warrior', hp: 72, souls: 36, r: 20, speed: 74, armor: 0.3 },
       { x: tP(840, 240)[0], y: tP(840, 240)[1], name: 'Ombra del Cortile', color: '#80d8ff', style: 'leap', glyph: '>', hp: 34, souls: 22 },
-      { x: tP(900, 340)[0], y: tP(900, 340)[1], name: 'Arciere del Cortile', hp: 34, souls: 28, style: 'archer', color: '#a5d6a7', r: 15, speed: 92 }
+      { x: tP(900, 340)[0], y: tP(900, 340)[1], name: 'Folletto Arciere Corazzato', hp: 38, souls: 28, style: 'archer', sprite: 'folletto_arciere', color: '#78915c', r: 16, speed: 96 }
     ]
   },
 

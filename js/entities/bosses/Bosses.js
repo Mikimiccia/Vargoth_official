@@ -14,6 +14,14 @@ class Avidita extends Boss {
   constructor() { super({ key: 'avidita', name: 'Avidità', emotion: 'Il vuoto che non si colma', color: '#f9a825', hp: 680, variant: 'horns', armor: 0.1, resistances: { magic: 0.08, holy: 0.05 } }); }
   get moves() { return this.rage ? ['spiral', 'slam', 'orbitBurst', 'snipe', 'pillars', 'charge', 'nova'] : ['fan', 'ring', 'snipe', 'spiral', 'sweep']; }
 }
+class ReginaRose extends Boss {
+  constructor() { super({ key: 'regina_rose', name: 'Regina delle Rose', emotion: 'La corona che non appassisce', color: '#c2185b', hp: 1050, power: 12, r: 42, variant: 'halo', armor: 0.12, resistances: { magic: 0.1 } }); }
+  get moves() { return this.rage ? ['spiral', 'sweep', 'orbitBurst', 'teleport', 'nova', 'charge'] : ['ring', 'aimed', 'fan', 'sweep', 'teleport']; }
+}
+class DruidaCorazzata extends Boss {
+  constructor() { super({ key: 'druida_corazzato', name: 'Druida Corazzata', emotion: 'La foresta che rifiuta di cadere', color: '#82964c', hp: 780, power: 11, r: 42, variant: 'mask', armor: 0.2, resistances: { magic: 0.1 } }); }
+  get moves() { return this.rage ? ['slam', 'nova', 'fan', 'sweep', 'pillars'] : ['charge', 'slam', 'ring', 'fan', 'pillars']; }
+}
 // Boss finali: ne appare uno solo, in base alla corruzione (>=75 oscuro, <=25 luminoso, altrimenti equilibrio)
 class ReOscuro extends Boss {
   constructor() { super({ key: 're_oscurita', name: 'Vaelgrim, il Senza Volto', emotion: 'La tua corruzione fatta carne', color: '#4a148c', hp: 1200, power: 13, r: 44, variant: 'horns', armor: 0.2, resistances: { magic: 0.18, holy: 0.12 } }); }
@@ -35,6 +43,7 @@ class TutBoss extends Boss {
     this.contactDmg = 0;
     this.attackType = null; this.attackPhase = null; this.attackAngle = 0;
     this.attackRange = 0; this.attackArc = 0; this.lastMelee = null;
+    this.phaseT = 0;
     this.phaseTwo = false; this.phaseTransition = 0; this.phaseFxTimer = 0;
     this.airborne = 0; this.introPose = 1; this.introSwordLift = 1; this.introHeadLift = 1;
   }
@@ -80,10 +89,11 @@ class TutBoss extends Boss {
       }
       return;
     }
+    this.phaseT += dt;
     super.update(dt, scene);
   }
   setAttackPhase(type, phase, angle, range, arc) {
-    this.attackType = type; this.attackPhase = phase;
+    this.attackType = type; this.attackPhase = phase; this.phaseT = 0;
     this.attackAngle = angle; this.attackRange = range; this.attackArc = arc;
     this.winding = phase === 'windup';
   }
@@ -315,6 +325,35 @@ class TutBoss extends Boss {
       g.strokeStyle = 'rgba(184, 75, 84, 0.72)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore();
     }
 
+    const ang = this.attackPhase ? this.attackAngle : (Math.hypot(this.vx, this.vy) > 20 ? Math.atan2(this.vy, this.vx) : (this.scene?.player ? U.ang(this, this.scene.player) : Math.PI / 2));
+    const dir = (ang >= Math.PI * 0.25 && ang <= Math.PI * 0.75) ? 'd'
+      : (ang <= -Math.PI * 0.25 && ang >= -Math.PI * 0.75) ? 'u'
+      : (Math.abs(ang) < Math.PI * 0.25) ? 'r' : 'l';
+    let sprKey = 'tut_boss_w' + dir + (Math.hypot(this.vx, this.vy) > 15 ? (Math.floor(t * 8) % 5) : 0);
+    if (this.attackPhase === 'windup') {
+      sprKey = 'tut_boss_a' + dir + (this.phaseT < 0.14 ? 0 : 1);
+    } else if (this.attackPhase === 'strike') {
+      sprKey = 'tut_boss_a' + dir + (this.phaseT < 0.07 ? 2 : 3);
+    } else if (this.attackPhase === 'recovery') {
+      sprKey = 'tut_boss_a' + dir + 4;
+    }
+    const spr = Assets.img(sprKey) || Assets.img('tut_boss_wd0');
+    if (spr) {
+      const h = 132 * (0.85 + 0.15 * pose);
+      r.spriteFit(spr, x, this.y + this.r + 6 - this.airborne, h, { alpha: this.hit > 0 ? 0.65 : 1 });
+      if (rage) {
+        g.save(); g.globalAlpha = 0.45 + 0.2 * Math.sin(t * 9); g.shadowColor = coreCol; g.shadowBlur = 9; g.fillStyle = '#aa343d';
+        for (let k = 0; k < 4; k++) {
+          const a = t * 1.8 + k * Math.PI / 2, sx = x + Math.cos(a) * (this.r + 9), sy = y - 5 + Math.sin(a) * 15;
+          g.fillRect(sx - 1, sy - 2, 3, 4);
+        }
+        g.restore();
+      }
+      if (this.winding) r.arc(x, y - 4, this.r + 12, 0, Math.PI * 2, '#a9444c', 0.55);
+      if (this.hit > 0) r.circle(x, y - 6, this.r * 0.9, '#ffffff', 0.45);
+      return;
+    }
+
     g.save();
     g.translate(x, y);
     g.rotate(lean);
@@ -413,4 +452,4 @@ class TutBoss extends Boss {
     if (this.hit > 0) r.circle(x, y - 6, this.r * 0.9, '#ffffff', 0.45);
   }
 }
-const BOSS_CLASSES = { tut_boss: TutBoss, rabbia: Rabbia, paura: Paura, invidia: Invidia, avidita: Avidita, final_dark: ReOscuro, final_light: AngeloLuce, final_balance: OmbraEquilibrio };
+const BOSS_CLASSES = { tut_boss: TutBoss, rabbia: Rabbia, paura: Paura, invidia: Invidia, avidita: Avidita, regina_rose: ReginaRose, druida_corazzato: DruidaCorazzata, final_dark: ReOscuro, final_light: AngeloLuce, final_balance: OmbraEquilibrio };

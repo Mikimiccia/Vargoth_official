@@ -463,29 +463,68 @@ class AsciiFX {
 
   static medievalMap(r, game, curId, selId, t) {
     const g = r.g;
-    // Pergamena medievale con cornice inchiostrata
     r.rect(0, 0, U.W, U.H, '#07040c', 0.82);
-    g.save();
-    const gr = g.createRadialGradient(480, 270, 80, 480, 270, 460);
-    gr.addColorStop(0, '#ead8b8'); gr.addColorStop(0.75, '#d2b78a'); gr.addColorStop(1, '#9e7f52');
-    g.fillStyle = gr; g.fillRect(46, 26, 868, 488);
-    g.strokeStyle = '#3b2412'; g.lineWidth = 4; g.strokeRect(52, 32, 856, 476);
-    g.strokeStyle = '#6b4423'; g.lineWidth = 1.5; g.strokeRect(60, 40, 840, 460);
-    g.restore();
+    const mapImage = Assets.img('map_regno');
+    if (mapImage) {
+      const mapH = 856 * mapImage.height / mapImage.width;
+      const mapY0 = (U.H - mapH) / 2;
+      g.save();
+      g.fillStyle = '#08070a'; g.fillRect(52, 0, 856, U.H);
+      g.drawImage(mapImage, 52, mapY0, 856, mapH);
+      g.fillStyle = 'rgba(5,3,7,0.12)'; g.fillRect(52, 0, 856, U.H);
+      g.strokeStyle = '#d7b76b'; g.lineWidth = 2; g.strokeRect(52, 2, 856, 536);
+      g.restore();
 
-    // Titolo e Rosa dei Venti
-    r.text('~ ATLANTE DEL REGNO DI TERRA ~', 480, 62, { size: 19, align: 'center', color: '#2b1608', bold: true });
-    r.text('    N    ', 112, 76, { size: 11, align: 'center', color: '#4a2b13', bold: true });
-    r.text('O --+-- E', 112, 90, { size: 11, align: 'center', color: '#4a2b13', bold: true });
-    r.text('    S    ', 112, 104, { size: 11, align: 'center', color: '#4a2b13', bold: true });
+      const palazzoIds = typeof PALAZZO_ZONE_IDS !== 'undefined' ? PALAZZO_ZONE_IDS : [];
+      const landmarks = [
+        [0.16, 0.21, ['tut_1']],
+        [0.19, 0.29, ['foresta_1', 'foresta_2', 'foresta_3', 'tut_2', 'tut_3']],
+        [0.37, 0.19, [...palazzoIds, 'giardino']],
+        [0.42, 0.39, ['santuario']],
+        [0.42, 0.56, ['bastione']],
+        [0.60, 0.29, ['cattedrale']],
+        [0.80, 0.28, ['foresta', 'cratere']],
+        [0.17, 0.37, ['villaggio']],
+        [0.12, 0.48, ['gola']],
+        [0.66, 0.49, ['palude']],
+        [0.82, 0.54, ['tesoro']],
+        [0.15, 0.65, ['torre']],
+        [0.40, 0.76, ['catacombe']],
+        [0.52, 0.87, ['monte']],
+        [0.69, 0.74, []]
+      ];
+      for (const [u, v, zlist] of landmarks) {
+        const dx = 52 + u * 856, dy = mapY0 + v * mapH;
+        const active = zlist.indexOf(curId) >= 0;
+        if (active) {
+          const pulse = 11 + Math.sin(t * 6) * 2.5;
+          r.circle(dx, dy, pulse, '#ffab00', 0.34, 14);
+          r.circle(dx, dy, 6.2, '#fff59d', 0.98, 10);
+          g.save(); g.strokeStyle = '#ff6d00'; g.lineWidth = 2; g.beginPath(); g.arc(dx, dy, 6.5, 0, Math.PI * 2); g.stroke(); g.restore();
+        } else {
+          r.circle(dx, dy, 4.2, '#1c140f', 0.88);
+          g.save(); g.strokeStyle = '#c8a65d'; g.lineWidth = 1.4; g.beginPath(); g.arc(dx, dy, 4.2, 0, Math.PI * 2); g.stroke(); g.restore();
+        }
+      }
+    } else {
+      g.save();
+      const gr = g.createRadialGradient(480, 270, 80, 480, 270, 460);
+      gr.addColorStop(0, '#ead8b8'); gr.addColorStop(0.75, '#d2b78a'); gr.addColorStop(1, '#9e7f52');
+      g.fillStyle = gr; g.fillRect(46, 26, 868, 488);
+      g.strokeStyle = '#3b2412'; g.lineWidth = 4; g.strokeRect(52, 32, 856, 476);
+      g.restore();
+    }
 
-    // Elementi cartografici medievali (catene montuose, foreste, paludi, fiumi)
-    const deco = [
-      ['/\\/\\/\\', 210, 74], ['/\\/\\', 750, 76], ['/\\/\\/\\', 480, 455],
-      ['♠ ♣ ♠', 145, 220], ['♠ ♠ ♣', 175, 325], ['♣ ≈ ♣', 805, 215], ['≈ ~ ≈', 790, 320],
-      ['~~~ ≈ ~~~', 620, 330], ['~~~ ≈ ~~~', 350, 355], ['◇ /\\ ◇', 375, 425], ['♛ $ ♛', 845, 365]
-    ];
-    for (const [tx, dx, dy] of deco) r.text(tx, dx, dy, { size: 12, align: 'center', color: '#6b4b2a', alpha: 0.65 });
+    const glassMap = typeof PALAZZO_ZONE_IDS !== 'undefined' && PALAZZO_ZONE_IDS.indexOf(curId) >= 0;
+    const mapIds = glassMap
+      ? ['santuario', ...PALAZZO_ZONE_IDS]
+      : Object.keys(WORLD_ZONES).filter(id => !PALAZZO_ZONE_IDS || PALAZZO_ZONE_IDS.indexOf(id) < 0);
+    const pos = id => {
+      const [x, y] = glassMap && PALAZZO_MAP_POSITIONS[id]
+        ? PALAZZO_MAP_POSITIONS[id]
+        : [WORLD_ZONES[id].mapX, WORLD_ZONES[id].mapY];
+      return AsciiFX.mapPoint(x, y);
+    };
 
     // Collegamenti tra regioni
     const visited = game.visited || new Set(['santuario']);
@@ -494,6 +533,7 @@ class AsciiFX {
     const bossCount = ['rabbia', 'paura', 'invidia', 'avidita'].filter(k => defeated.has(k)).length;
 
     for (const lk of WORLD_LINKS) {
+      if (mapIds.indexOf(lk.a) < 0 || mapIds.indexOf(lk.b) < 0) continue;
       const A = WORLD_ZONES[lk.a], B = WORLD_ZONES[lk.b];
       if (!A || !B) continue;
       const bothKnown = visited.has(lk.a) || visited.has(lk.b);
@@ -503,13 +543,15 @@ class AsciiFX {
       if (lk.reqBosses && bossCount < lk.reqBosses) locked = true;
       if (lk.reqBossKey && !defeated.has(lk.reqBossKey)) locked = true;
       g.save();
-      g.strokeStyle = locked ? '#8b261d' : (lk.shortcutId ? '#9e6b16' : '#4a2b13');
-      g.lineWidth = locked ? 2 : 3.2;
+      g.strokeStyle = locked ? '#ff5c55' : (lk.shortcutId ? '#8de2b5' : '#ffe08a');
+      g.lineWidth = locked ? 2 : 3;
+      g.shadowColor = '#1a0806'; g.shadowBlur = 4;
       if (locked) g.setLineDash([6, 5]);
-      g.beginPath(); g.moveTo(A.mapX, A.mapY); g.lineTo(B.mapX, B.mapY); g.stroke();
+      const a = pos(lk.a), b = pos(lk.b);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
       g.restore();
       if (locked) {
-        r.text('[X]', (A.mapX + B.mapX) / 2, (A.mapY + B.mapY) / 2, { size: 11, align: 'center', baseline: 'middle', color: '#8b261d', bold: true });
+        r.text('[X]', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { size: 11, align: 'center', baseline: 'middle', color: '#ff9a8f', bold: true });
       }
     }
 
@@ -517,27 +559,36 @@ class AsciiFX {
     const lit = game.litBonfires || new Set(['santuario']);
     const bs = game.bloodstain;
     const biomeTint = { hub: '#efe0be', villaggio: '#e8d7b7', rabbia: '#f0cfc5', paura: '#dfd6ec', invidia: '#d4e6d2', avidita: '#f3e3b4', giardino: '#dce8da', catacombe: '#d6d2cc', bastione: '#dcd9d2', final_balance: '#e2dff0' };
-    for (const id of Object.keys(WORLD_ZONES)) {
+    for (const id of mapIds) {
       const Z = WORLD_ZONES[id];
+      const [mapX, mapY] = pos(id);
       const known = visited.has(id);
       const isCur = id === curId, isSel = id === selId;
       const bossDone = Z.bossKey && defeated.has(Z.bossKey === 'final' ? 'final' : Z.bossKey);
       if (isCur) {
         const pulse = 23 + Math.sin(t * 5) * 3;
-        r.arc(Z.mapX, Z.mapY, pulse, 0, Math.PI * 2, '#9e1c1c', 0.85);
+        r.arc(mapX, mapY, pulse, 0, Math.PI * 2, '#9e1c1c', 0.85);
       }
-      if (isSel) r.arc(Z.mapX, Z.mapY, 27, 0, Math.PI * 2, '#2b1608', 0.65);
+      if (isSel) r.arc(mapX, mapY, 27, 0, Math.PI * 2, '#2b1608', 0.65);
 
-      r.circle(Z.mapX, Z.mapY, 17, known ? (biomeTint[Z.biome] || '#f3e5c8') : '#b89f76', 0.96);
-      g.save(); g.strokeStyle = isCur ? '#9e1c1c' : '#3b2412'; g.lineWidth = isCur ? 3 : 2;
-      g.beginPath(); g.arc(Z.mapX, Z.mapY, 17, 0, 7); g.stroke(); g.restore();
+      const markerR = known ? 17 : isSel ? 13 : 7;
+      r.circle(mapX, mapY, markerR, known ? (biomeTint[Z.biome] || '#f3e5c8') : '#45362d', 0.96);
+      g.save(); g.strokeStyle = isCur ? '#ff5247' : '#f2d89a'; g.lineWidth = isCur ? 3 : 2;
+      g.beginPath(); g.arc(mapX, mapY, markerR, 0, 7); g.stroke(); g.restore();
 
-      r.text(known ? Z.mapIcon : '?', Z.mapX, Z.mapY, { size: 13, align: 'center', baseline: 'middle', color: known ? '#2b1608' : '#5e472d', bold: true });
-      r.text(known ? Z.name : 'Terra Ignota', Z.mapX, Z.mapY + 26, { size: 10, align: 'center', color: isCur ? '#8b1a1a' : '#2b1608', bold: isCur || isSel });
+      if (known || isSel) {
+        r.text(known ? Z.mapIcon : '?', mapX, mapY, { size: 13, align: 'center', baseline: 'middle', color: known ? '#201711' : '#f2ddad', bold: true });
+        const label = known ? (Z.mapLabel || Z.name) : 'Terra Ignota';
+        g.save(); g.font = `bold ${glassMap ? 9 : 10}px monospace`;
+        const labelW = Math.min(150, g.measureText(label).width + 8);
+        g.restore();
+        r.rect(mapX - labelW / 2, mapY + 19, labelW, 13, '#100b0b', 0.78);
+        r.text(label, mapX, mapY + 29, { size: glassMap ? 9 : 10, align: 'center', color: isCur ? '#ffb19a' : '#f4e7c9', bold: isCur || isSel });
+      }
 
-      if (known && lit.has(id)) r.text('*', Z.mapX + 20, Z.mapY - 12, { size: 15, align: 'center', color: '#c65102', bold: true });
-      if (known && Z.bossKey) r.text(bossDone ? '†' : '⚔', Z.mapX - 20, Z.mapY - 12, { size: 12, align: 'center', color: bossDone ? '#2e6b3e' : '#8b1a1a', bold: true });
-      if (bs && bs.zone === id && bs.amount > 0) r.text('✦', Z.mapX, Z.mapY - 22, { size: 13, align: 'center', color: '#7b1fa2', bold: true });
+      if (known && lit.has(id)) r.text('*', mapX + 20, mapY - 12, { size: 15, align: 'center', color: '#c65102', bold: true });
+      if (known && Z.bossKey) r.text(bossDone ? '†' : '⚔', mapX - 20, mapY - 12, { size: 12, align: 'center', color: bossDone ? '#2e6b3e' : '#8b1a1a', bold: true });
+      if (bs && bs.zone === id && bs.amount > 0) r.text('✦', mapX, mapY - 22, { size: 13, align: 'center', color: '#7b1fa2', bold: true });
     }
 
     // Scheda informativa in basso sulla pergamena
@@ -550,6 +601,11 @@ class AsciiFX {
     if (infoKnown) r.text(`Boss: ${infoBoss}  ·  Falò: ${lit.has(infoZ.id) ? 'Acceso *' : 'Spento'}`, 868, 442, { size: 11, align: 'right', color: '#4a2b13', bold: true });
     r.wrap(infoKnown ? infoZ.mapDesc : 'Esplora i sentieri e le scorciatoie del regno per svelare questa terra.', 92, 460, 775, 15, { size: 11, color: '#4a2b13' });
     r.text('* Falò   ⚔ Boss   † Sconfitto   ✦ Essenze cadute   [X] Sigillo   [N / Tab / Esc] Chiudi', 480, 502, { size: 10, align: 'center', color: '#3b2412', bold: true });
+  }
+
+  static mapPoint(x, y) {
+    if (!Assets.img('map_regno')) return [x, y];
+    return [52 + x * 856 / 960, (U.H - 856 * 1024 / 1536) / 2 + y * (856 * 1024 / 1536) / U.H];
   }
 }
 

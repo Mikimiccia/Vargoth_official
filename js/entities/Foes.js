@@ -135,23 +135,116 @@
         if (dist < m.r + p.r - 6) p.takeDamage(Math.round(5 * m.dmgScale), scene);
       },
       draw(m, r) { drawFolk(r, m, 'archer'); }
+    },
+
+    // ---- FOLLETTO GUERRIERO: rapido, spada dentata e scudo. Carica il fendente alzando la spada (atk0) e colpisce con un arco (atk1). ----
+    warrior: {
+      update(m, dt, scene, p, a, dist) {
+        if (!m.ws) { m.ws = 'walk'; m.wt = 0; m.wmax = 0.58; m.swing = 0; m.cd = 0.9 + Math.random() * 1.0; m.fa = a; }
+        m.wt -= dt; m.cd -= dt; m.swing = Math.max(0, m.swing - dt);
+        if (dist > 520 && m.ws === 'walk') { goHome(m); return; }
+        switch (m.ws) {
+          case 'walk':
+            m.vx = dist > 54 ? Math.cos(a) * m.speed : 0; m.vy = dist > 54 ? Math.sin(a) * m.speed : 0; m.fa = a;
+            if (m.cd <= 0 && dist < 96) { m.ws = 'wind'; m.wmax = 0.55; m.wt = m.wmax; m.aimAng = a; pop(scene, m, '!', '#ffd54f'); }
+            break;
+          case 'wind':
+            m.vx = m.vy = 0; if (m.wt > 0.16) m.aimAng = a; m.fa = m.aimAng;
+            if (m.wt <= 0) {
+              const reach = 98;
+              if (dist < reach + p.r && Math.abs(U.angDiff(U.ang(m, p), m.aimAng)) < 0.88) p.takeDamage(Math.round(15 * m.dmgScale), scene);
+              scene.shake = Math.max(scene.shake || 0, 4);
+              if (scene.fx) scene.fx.slashArc(m.x, m.y, m.aimAng, reach, '#cfd8dc', false);
+              m.ws = 'recover'; m.wt = 0.58; m.swing = 0.34; m.cd = 1.6 + Math.random() * 0.7;
+            }
+            break;
+          case 'recover':
+            m.vx = m.vy = 0; if (m.wt <= 0) m.ws = 'walk';
+            break;
+        }
+        if (dist < m.r + p.r - 6) p.takeDamage(Math.round(5 * m.dmgScale), scene);
+      },
+      draw(m, r) { drawFolk(r, m, 'warrior'); }
+    },
+
+    // ---- DRUIDA CORAZZATO: tiene media distanza, solleva il bastone col cristallo viola (cast0/cast1) e lancia dardi arcani. ----
+    druid: {
+      update(m, dt, scene, p, a, dist) {
+        if (!m.ws) { m.ws = 'pace'; m.wt = 0; m.wmax = 0.75; m.cd = 1.1 + Math.random() * 1.1; m.casts = 0; m.dir = Math.random() < 0.5 ? -1 : 1; m.flipT = 2 + Math.random() * 2; m.fa = a; }
+        m.wt -= dt; m.cd -= dt;
+        if (dist > 560 && m.ws === 'pace') { goHome(m); return; }
+        if (m.ws === 'pace') {
+          m.flipT -= dt; if (m.flipT <= 0) { m.dir = -m.dir; m.flipT = 2 + Math.random() * 2; }
+          const tx = Math.cos(a), ty = Math.sin(a), fwd = dist < 165 ? -0.9 : dist > 330 ? 0.85 : 0;
+          m.vx = (tx * fwd - ty * 0.5 * m.dir) * m.speed; m.vy = (ty * fwd + tx * 0.5 * m.dir) * m.speed; m.fa = a;
+          if (m.cd <= 0 && dist < 410) { m.ws = 'cast'; m.wmax = 0.72; m.wt = m.wmax; m.aimAng = a; pop(scene, m, '✦', '#b388ff'); }
+        } else if (m.ws === 'cast') {
+          m.vx *= 0.7; m.vy *= 0.7; if (m.wt > 0.2) m.aimAng = a; m.fa = m.aimAng;
+          if (m.wt <= 0) {
+            m.casts++; const spread = m.casts % 2 === 0 ? 3 : 1, dmg = Math.round(13 * m.dmgScale);
+            for (let k = 0; k < spread; k++) {
+              const ang = m.aimAng + (k - (spread - 1) / 2) * 0.24;
+              scene.add(new Projectile(m.x + Math.cos(ang) * 16, m.y - 10 + Math.sin(ang) * 16, ang, 270, dmg, 'boss', '#b388ff', 6));
+            }
+            if (scene.fx) scene.fx.burst(m.x, m.y - 18, 8, ['*', '✦', '+'], '#b388ff', 100, 14, 0.35);
+            m.ws = 'recover'; m.wt = 0.45; m.cd = 2.0 + Math.random() * 0.8;
+          }
+        } else {
+          m.vx = m.vy = 0; if (m.wt <= 0) m.ws = 'pace';
+        }
+        if (dist < m.r + p.r - 6) p.takeDamage(Math.round(5 * m.dmgScale), scene);
+      },
+      draw(m, r) { drawFolk(r, m, 'druid'); }
     }
   };
 
   // ---- Disegno delle due sagome umane (stile del gioco: colori scuri con contorno, tutto col codice) -----------------------------
   function drawFolk(r, m, kind) {
     if (m.dead) return;
-    const g = r.g, t = performance.now() / 1000, wood = kind === 'woodman', s = wood ? 1.18 : 0.95;
+    const g = r.g, t = performance.now() / 1000, wood = kind === 'woodman' || kind === 'warrior', s = wood ? 1.18 : 0.95;
     const face = Math.cos(m.fa) < 0 ? -1 : 1, moving = Math.hypot(m.vx, m.vy) > 20;
     const step = moving ? Math.sin(t * (wood ? 6 : 9) + m.homeX) : 0, bob = Math.abs(step) * 1.8, hem = Math.sin(t * 3 + m.homeX) * 1.5;
     const fy = m.y + m.r * 0.85, flash = m.hit > 0, c = (col) => flash ? '#ffffff' : col, line = flash ? '#ffffff' : '#0c0f0a';
     const enr = wood && m.enr, eye = enr ? '#ff5252' : wood ? '#ffb74d' : '#ffe08a';
     r.ellipse(m.x, fy, m.r * 0.95, m.r * 0.3, '#000', 0.5);
-    if (wood && m.ws === 'wind') { // cono del colpo: cresce con la carica
-      const wp = 1 - m.wt / m.wmax; g.save(); g.translate(m.x, m.y); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 118, m.aimAng - 0.95, m.aimAng + 0.95); g.closePath();
+    if ((kind === 'woodman' || kind === 'warrior') && m.ws === 'wind') { // cono del colpo: cresce con la carica
+      const wp = 1 - m.wt / m.wmax, reach = kind === 'warrior' ? 98 : 118, arc = kind === 'warrior' ? 0.88 : 0.95;
+      g.save(); g.translate(m.x, m.y); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, reach, m.aimAng - arc, m.aimAng + arc); g.closePath();
       g.fillStyle = `rgba(255,70,50,${0.08 + 0.26 * wp})`; g.fill(); g.strokeStyle = `rgba(255,140,100,${0.35 + 0.4 * wp})`; g.lineWidth = 1.5; g.stroke(); g.restore();
     }
-    if (!wood && m.ws === 'aim') r.line(m.x, m.y - 8, m.x + Math.cos(m.aimAng) * 380, m.y - 8 + Math.sin(m.aimAng) * 380, '#ffd54f', 1.2, m.wt > 0.18 ? 0.22 : 0.55 + 0.3 * Math.sin(t * 40));
+    if (kind === 'druid' && m.ws === 'cast') {
+      const cp = 1 - m.wt / m.wmax;
+      r.circle(m.x, m.y - 28, 8 + cp * 10, '#b388ff', 0.3 + cp * 0.35, 16);
+      r.arc(m.x, m.y - 28, 14 + cp * 12, 0, Math.PI * 2, '#d1b3ff', 0.65);
+    }
+    if (kind === 'archer' && m.ws === 'aim') r.line(m.x, m.y - 8, m.x + Math.cos(m.aimAng) * 380, m.y - 8 + Math.sin(m.aimAng) * 380, '#ffd54f', 1.2, m.wt > 0.18 ? 0.22 : 0.55 + 0.3 * Math.sin(t * 40));
+    let sprKey = m.sprite;
+    if (m.sprite === 'folletto_arciere') {
+      if (m.ws === 'aim') sprKey = 'folletto_arciere_aim0';
+      else if (Math.sin(m.fa) < -0.55) sprKey = 'folletto_arciere_u0';
+      else if (Math.sin(m.fa) > 0.55) sprKey = 'folletto_arciere_d0';
+      else sprKey = 'folletto_arciere_s0';
+    } else if (m.sprite === 'folletto_guerriero') {
+      if (m.ws === 'wind') sprKey = 'folletto_guerriero_atk0';
+      else if (m.swing > 0 || m.ws === 'recover') sprKey = 'folletto_guerriero_atk1';
+      else if (Math.sin(m.fa) < -0.55) sprKey = 'folletto_guerriero_u0';
+      else if (Math.sin(m.fa) > 0.55) sprKey = 'folletto_guerriero_d0';
+      else sprKey = 'folletto_guerriero_s0';
+    } else if (m.sprite === 'druida_corazzato') {
+      if (m.ws === 'cast') sprKey = m.wt < m.wmax * 0.5 ? 'druida_corazzato_cast1' : 'druida_corazzato_cast0';
+      else if (Math.sin(m.fa) < -0.55) sprKey = 'druida_corazzato_u0';
+      else if (Math.sin(m.fa) > 0.55) sprKey = moving && Math.sin(t * 7) > 0 ? 'druida_corazzato_d1' : 'druida_corazzato_d0';
+      else sprKey = moving && Math.sin(t * 7) > 0 ? 'druida_corazzato_s1' : 'druida_corazzato_s0';
+    }
+    const sprite = (sprKey && Assets.img(sprKey)) || (m.sprite && Assets.img(m.sprite));
+    if (sprite) {
+      const h = kind === 'druid' ? 76 : kind === 'warrior' ? 68 : 62, y = fy - bob;
+      r.spriteFit(sprite, m.x, y, h, { flipX: face < 0, alpha: flash ? 0.65 : 1 });
+      if (m.hp < m.maxHp) r.bar(m.x - 20, y - h - 8, 40, 4, m.hp / m.maxHp, kind === 'druid' ? '#b388ff' : wood ? '#bca27a' : '#a5d6a7');
+      r.text(`Lv.${m.lv}`, m.x, y - h - 14, { size: 9, align: 'center', color: '#ffd54f', alpha: 0.85 });
+      if (wood && m.hit > 0 && m.armor) r.circle(m.x, fy - 24 * s, m.r * 0.9, '#cfd8dc', 0.18);
+      return;
+    }
     g.save(); g.translate(m.x, fy - bob); g.scale(face * s, s); g.lineWidth = 1.3; g.strokeStyle = line; g.lineJoin = 'round';
     if (wood) {
       g.fillStyle = c('#2a2118'); g.fillRect(-8 + step * 3, -13, 7, 13); g.fillRect(1 - step * 3, -13, 7, 13);                         // gambe

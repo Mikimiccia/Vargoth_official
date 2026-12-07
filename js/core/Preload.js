@@ -60,6 +60,7 @@
     jobs.push(() => loadAudio(M.audioCritical[0][0], M.audioCritical[0][1], 'high', W.audio));
     jobs.push(...M.backgroundsCritical.slice(2).map(bgJob));
     jobs.push(...M.audioCritical.slice(1).map(([k, u]) => () => loadAudio(k, u, 'high', W.audio)));
+    if (M.map) jobs.push(() => loadImage('map_regno', [M.map], 'low', 0));
     P.total = (M.backgroundsCritical.length * W.bg) + (crit.length * W.sprite) + (M.audioCritical.length * W.audio);
     jobs.forEach(j => j());      // tutto parte subito, in parallelo
     emit();

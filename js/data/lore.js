@@ -51,6 +51,18 @@ const LORE = {
     pure: { name: 'Bilancia Vuota', lore: 'L\'oro si sbriciola in polvere leggera. Lasciando andare il peso, le mani tornano libere di donare.' },
     dark: { name: 'Pugno d\'Oro', lore: 'Assorbi la sete di Avidità: ogni colpo strappa più essenza al mondo, ma nulla ti basterà mai.' }
   },
+  regina_rose: {
+    name: 'Regina delle Rose',
+    intro: [{ text: 'Nel cuore del Palazzo di Vetro, la Regina delle Rose difende il suo ultimo giardino.' }],
+    pure: { name: 'Rosa senza Spine', lore: 'La Regina depone la corona. Il giardino resta, libero dalla paura di appassire.' },
+    dark: { name: 'Corona di Spine', lore: 'La corona della Regina si fonde alla tua anima: ogni vittoria fiorisce di nuovo potere.' }
+  },
+  druida_corazzato: {
+    name: 'Druida Corazzata',
+    intro: [{ text: 'Tra le radici della foresta, la Druida Corazzata difende il bosco dalla corruzione.' }],
+    pure: { name: 'Germoglio della Custode', lore: 'La Druida affida il bosco al suo prossimo custode. Le radici tornano a respirare.' },
+    dark: { name: 'Cuore di Corteccia', lore: 'Assorbi la forza della Druida: la corteccia protegge il tuo corpo, ma la foresta geme.' }
+  },
   final_dark: {
     name: 'Vaelgrim, il Senza Volto',
     intro: [{ text: 'La tua anima è un abisso. Dal trono della Cattedrale si alza il Re Oscuro: la tua stessa corruzione fatta carne.' }],

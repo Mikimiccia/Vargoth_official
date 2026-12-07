@@ -24,6 +24,11 @@ class Assets {
     for (let i = 0; i < 2; i++) a.push('lupo_stalk' + i, 'lupo_lunge' + i);
     ['spada', 'anello', 'anello_lato', 'anello_sigillo', 'campanella', 'campana', 'lanterna_a', 'lanterna', 'lanterna_c'].forEach(k => a.push('item_' + k));
     a.push('monumento_vincolo');
+    a.push('druida_corazzato', 'druida_corazzato_front', 'folletto_arciere', 'folletto_guerriero');
+    for (const d of ['wd', 'wu', 'wl', 'wr', 'ad', 'au', 'al', 'ar']) for (let i = 0; i < 5; i++) a.push('tut_boss_' + d + i);
+    a.push('druida_corazzato_d0', 'druida_corazzato_d1', 'druida_corazzato_s0', 'druida_corazzato_s1', 'druida_corazzato_u0', 'druida_corazzato_cast0', 'druida_corazzato_cast1');
+    a.push('folletto_arciere_d0', 'folletto_arciere_s0', 'folletto_arciere_aim0', 'folletto_arciere_u0');
+    a.push('folletto_guerriero_d0', 'folletto_guerriero_s0', 'folletto_guerriero_atk0', 'folletto_guerriero_atk1', 'folletto_guerriero_u0');
     return a;
   })();
   static init() {
@@ -33,7 +38,8 @@ class Assets {
       im.onload = () => { Assets.files[k] = im; if (Assets.onLoad) Assets.onLoad(k); };
       im.src = (window.SPRITE_DATA && window.SPRITE_DATA[k]) || 'assets/sprites/' + k + '.png';
     });
-    for (const z of ['tut_1', 'foresta_1', 'foresta_2', 'foresta_3', 'tut_2', 'tut_3', 'santuario', 'villaggio', 'foresta', 'cratere', 'catacombe', 'palude', 'torre', 'giardino', 'gola', 'monte', 'tesoro', 'bastione', 'cattedrale']) {
+    for (const z of ['tut_1', 'foresta_1', 'foresta_2', 'foresta_3', 'tut_2', 'tut_3', 'santuario', 'villaggio', 'foresta', 'cratere', 'catacombe', 'palude', 'torre', 'giardino', 'gola', 'monte', 'tesoro', 'bastione', 'cattedrale',
+      ...((typeof PALAZZO_ZONE_IDS !== 'undefined') ? PALAZZO_ZONE_IDS : [])]) {
       const bg = new Image();
       bg.onload = () => { Assets.files['bg_' + z] = bg; };
       bg.onerror = () => {
@@ -41,6 +47,9 @@ class Assets {
       };
       bg.src = (window.BG_DATA && window.BG_DATA[z]) || 'assets/backgrounds/' + z + '.png';
     }
+    const map = new Image();
+    map.onload = () => { Assets.files.map_regno = map; };
+    map.src = 'mappa.jpeg';
   }
   static img(k) { return Assets.files[k] || null; }
   static make(w, h, fn) {

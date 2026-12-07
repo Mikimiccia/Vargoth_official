@@ -300,6 +300,7 @@ class WorldScene extends ArenaScene {
     this.walls = [...(this.Z.walls || [])];
     this.chests = this.Z.chests || [];
     this.exits = this.Z.exits || [];
+    this.portal = this.Z.portal || null;
     this.shrine = this.Z.shrine || null;
     this.bonfire = this.Z.bonfire && !this.Z.bonfire.hidden ? this.Z.bonfire : null;
     this.boss = null;
@@ -396,6 +397,21 @@ class WorldScene extends ArenaScene {
     if (this.zoneId === 'santuario') return 'hub';
     if (this.zoneId === 'tut_1' || this.zoneId === 'tut_2' || this.zoneId === 'tut_3' || /^foresta_[123]$/.test(this.zoneId)) return 'tutorial'; // il Bosco Spoglio continua la musica del Sentiero
     return 'explore';
+  }
+
+  mapZoneIds() {
+    const inGlassPalace = typeof PALAZZO_ZONE_IDS !== 'undefined' && PALAZZO_ZONE_IDS.indexOf(this.zoneId) >= 0;
+    return inGlassPalace
+      ? ['santuario', ...PALAZZO_ZONE_IDS]
+      : Object.keys(WORLD_ZONES).filter(id => !PALAZZO_ZONE_IDS || PALAZZO_ZONE_IDS.indexOf(id) < 0);
+  }
+
+  mapPosition(id) {
+    const inGlassPalace = typeof PALAZZO_ZONE_IDS !== 'undefined' && PALAZZO_ZONE_IDS.indexOf(this.zoneId) >= 0;
+    const [x, y] = inGlassPalace && PALAZZO_MAP_POSITIONS[id]
+      ? PALAZZO_MAP_POSITIONS[id]
+      : [WORLD_ZONES[id].mapX, WORLD_ZONES[id].mapY];
+    return AsciiFX.mapPoint(x, y);
   }
 
   collide(x, y, r) { return this.Z.col && (!this.fightStarted || this.Z.col.fight) ? Collide.resolve(this.Z.col, x, y, r) : [x, y]; }
@@ -600,14 +616,14 @@ class WorldScene extends ArenaScene {
     }
     if (this.mapOpen) {
       if (i.hit('Escape') || (i.mouse.clicked && i.mouse.y > 495)) { this.mapOpen = false; return; }
-      const ids = Object.keys(WORLD_ZONES);
+      const ids = this.mapZoneIds();
       if (i.hit('ArrowRight') || i.hit('ArrowDown')) this.mapSel = ids[(ids.indexOf(this.mapSel) + 1) % ids.length];
       if (i.hit('ArrowLeft') || i.hit('ArrowUp')) this.mapSel = ids[(ids.indexOf(this.mapSel) - 1 + ids.length) % ids.length];
       if (i.mouse.clicked) {
         let hitNode = false;
-        for (const id of Object.keys(WORLD_ZONES)) {
-          const Z = WORLD_ZONES[id];
-          if (Math.hypot(i.mouse.x - Z.mapX, i.mouse.y - Z.mapY) < 24) { this.mapSel = id; hitNode = true; break; }
+        for (const id of ids) {
+          const [mapX, mapY] = this.mapPosition(id);
+          if (Math.hypot(i.mouse.x - mapX, i.mouse.y - mapY) < 24) { this.mapSel = id; hitNode = true; break; }
         }
         if (!hitNode) this.mapOpen = false;
       }
@@ -1090,6 +1106,14 @@ class WorldScene extends ArenaScene {
     if (this.bossAliveHere && this.Z.bossTrigger && U.dist(p, this.Z.bossTrigger) < 150) {
       this.startBossFight(); return;
     }
+    if (this.portal && U.dist(p, this.portal) < this.portal.r) {
+      if (!this.exitUnlocked(this.portal)) {
+        this.notify('Il portale è sigillato.');
+        return;
+      }
+      g.setScene(new WorldScene(g, this.portal.to, this.portal.sx, this.portal.sy));
+      return;
+    }
     for (const ex of this.exits) {
       if (U.dist(p, ex) < ex.r + 18) {
         if (ex.shortcutId && !g.shortcuts.has(ex.shortcutId)) {
@@ -1489,12 +1513,20 @@ class WorldScene extends ArenaScene {
         const e = this.Z.bossEntrance, center = { x: (e.x0 + e.x1) / 2, y: e.y };
         if (U.dist(p, center) < 190) {
           const s = r.toScreen(center.x, center.y - 28);
-          r.text('Attraversa la soglia per richiamare il Custode', s.x, s.y, { align: 'center', color: '#b3e5fc', bold: true });
+          r.text(`Attraversa la soglia per richiamare ${LORE[this.Z.bossKey].name}`, s.x, s.y, { align: 'center', color: '#b3e5fc', bold: true });
         }
       } else if (this.bossAliveHere && this.Z.bossTrigger && U.dist(p, this.Z.bossTrigger) < 150) {
         const s = r.toScreen(this.Z.bossTrigger.x, this.Z.bossTrigger.y - 60);
         const bn = this.Z.bossKey === 'final' ? 'Giudizio Finale' : LORE[this.Z.bossKey].name;
         r.text(`[${g.input.prompt('interact')}] Attraversa la Nebbia: ${bn}`, s.x, s.y, { align: 'center', color: '#ff8a80', bold: true });
+      }
+      if (this.portal) {
+        const s = r.toScreen(this.portal.x, this.portal.y - 48);
+        if (s.x >= -120 && s.x <= U.W + 120 && s.y >= -60 && s.y <= U.H + 60) {
+          const near = U.dist(p, this.portal) < this.portal.r;
+          r.text(near ? `[${g.input.prompt('interact')}] ${this.portal.label}` : this.portal.label, s.x, s.y,
+            { size: near ? 13 : 11, align: 'center', color: near ? '#ffd54f' : '#d8c8ff', bold: near, glow: near ? '#000' : false });
+        }
       }
       for (const ex of this.exits) {
         const s = r.toScreen(ex.x, ex.y - 44);

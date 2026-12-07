@@ -18,19 +18,26 @@
   for (let i = 0; i < 5; i++) add('lupo_turn' + i);
   for (let i = 0; i < 3; i++) add('lupo_idle' + i);
   for (let i = 0; i < 2; i++) add('lupo_stalk' + i, 'lupo_lunge' + i);
-  add('monumento_vincolo');
+  add('monumento_vincolo', 'druida_corazzato', 'druida_corazzato_front', 'folletto_arciere', 'folletto_guerriero');
+  for (const d of ['wd', 'wu', 'wl', 'wr', 'ad', 'au', 'al', 'ar']) for (let i = 0; i < 5; i++) add('tut_boss_' + d + i);
+  add('druida_corazzato_d0', 'druida_corazzato_d1', 'druida_corazzato_s0', 'druida_corazzato_s1', 'druida_corazzato_u0', 'druida_corazzato_cast0', 'druida_corazzato_cast1');
+  add('folletto_arciere_d0', 'folletto_arciere_s0', 'folletto_arciere_aim0', 'folletto_arciere_u0');
+  add('folletto_guerriero_d0', 'folletto_guerriero_s0', 'folletto_guerriero_atk0', 'folletto_guerriero_atk1', 'folletto_guerriero_u0');
   ['spada', 'anello', 'anello_lato', 'anello_sigillo', 'campanella', 'campana', 'lanterna_a', 'lanterna', 'lanterna_c'].forEach(k => add('item_' + k));
   // Boss e finali: servono dopo il Santuario
   for (const k of ['re_oscurita', 'angelo_luce', 'ombra_equilibrio', 'rabbia', 'paura', 'invidia', 'avidita']) for (const p of ['front', 'q34', 'back']) add(k + '_' + p);
 
-  const CRITICAL = /^(vegliante_|edran_|lupo_|item_|monumento_vincolo)/;
+  const CRITICAL = /^(vegliante_|edran_|lupo_|item_|monumento_vincolo|tut_boss_|druida_corazzato|folletto_)/;
   window.ASSET_MANIFEST = {
     sprites,
     isCritical: k => CRITICAL.test(k),
     // fondali del percorso: Atrio, Bosco Spoglio (x3), Corridoio, Soglia del Guardiano, Santuario del Legame
     backgroundsCritical: ['tut_1', 'foresta_1', 'foresta_2', 'foresta_3', 'tut_2', 'tut_3', 'santuario'],
     // zone successive: Preload.tryBg() prova il file solo quando il giocatore entra nella zona (se manca, sfondo procedurale)
-    backgroundsOptional: ['villaggio', 'foresta', 'cratere', 'catacombe', 'palude', 'torre', 'giardino', 'gola', 'monte', 'tesoro', 'bastione', 'cattedrale'],
+    backgroundsOptional: ['villaggio', 'foresta', 'cratere', 'catacombe', 'palude', 'torre', 'giardino', 'gola', 'monte', 'tesoro', 'bastione', 'cattedrale',
+      'foresta_pt1', 'foresta_pt2', 'ingresso_giardino', 'via_reale', 'giardini_centro', 'labirinto', 'cupola_di_vetro',
+      'stanza_portale_uno', 'reame_di_cristallo', 'via_del_cristallo', 'ultimo_portale', 'stanza_pre_regina_rose', 'arena_boss_regina_rose'],
+    map: 'mappa.jpeg',
     // musiche nell'ordine in cui servono: titolo/filmati/boss -> tutorial -> boss del tutorial -> hub
     audioCritical: [
       ['gate', 'assets/audio/The Frameless Gate.mp3'],
