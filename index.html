@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<script src="js/core/Manifest.js"></script><script src="js/core/Preload.js" data-mode="2d"></script><title>Vhargoth — Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05000f"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vhargoth"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/title.css"></head>
+<body><div id="wrap">
+<canvas id="game" width="960" height="540"></canvas>
+<div id="title">
+  <canvas id="titleBg"></canvas><p id="gatePrompt">Premi un tasto per iniziare</p>
+  <h1>VHARGOTH</h1>
+  <p class="sub">Cronache dell'Anima Spezzata</p>
+  <div class="menuBtns">
+    <button id="btnCont" hidden>Continua</button>
+    <button id="btnCreate">Crea Partita</button>
+    <button id="btnLoad" disabled>Carica Partita</button>
+    <button id="install" hidden>Installa app</button>
+  </div>
+</div>
+<div id="loader" hidden><h1>Carica Partita</h1><p class="lsub">Scegli il personaggio con cui riprendere il viaggio</p><div id="slots"></div><div class="row"><button id="backLoad">← Indietro</button></div></div>
+<div id="creator" hidden><h1>Crea il tuo Eroe</h1><p>Personalizza l'aspetto prima di partire</p>
+<div class="row"><canvas id="prev" width="96" height="96"></canvas>
+<div class="col"><label>Aspetto <select id="skin"><option value="vegliante">Il Vegliante</option><option value="edran">Edran</option><option value="custom">Personalizzato (colori)</option></select></label>
+<label>Nome <input id="name" maxlength="14" value="Eroe"></label>
+<label>Abito <input type="color" id="body" value="#3a6ea5"></label>
+<label>Capelli <input type="color" id="hair" value="#8b4513"></label></div></div>
+<div class="row"><button id="backTitle">← Indietro</button><button id="go">Inizia Avventura</button></div>
+</div>
+</div>
+<div id="touch">
+<div id="stick"><div id="knob"></div></div>
+<button class="b" id="bAtk" data-key="Space">⚔</button><button class="b" id="bBolt" data-key="KeyK">✦</button>
+<button class="b" id="bNova" data-key="KeyQ">◎</button><button class="b" id="bHeal" data-key="KeyF" hidden>🧪</button>
+<button class="b" id="bDash" data-key="ShiftLeft">⇢</button><button class="b" id="bUse" data-key="KeyE">E</button>
+<button class="b" id="bMap" data-key="KeyN">🗺</button><button class="b" id="bInv" data-key="KeyI">I</button>
+</div>
+<div id="ver"></div>
+<div id="boot" role="status" aria-live="polite"><div class="bar"><i></i></div><span>Caricamento risorse…</span></div>
+<div id="loadGate" hidden><p>Caricamento delle risorse…</p><div class="bar"><i></i></div><span class="pct">0%</span><button id="loadSkip" type="button" hidden>Avvia comunque</button></div>
+<div id="rotate">Ruota il telefono in orizzontale ↻</div>
+<script src="js/core/Version.js"></script><script src="js/core/Utils.js"></script><script src="js/core/TitleFX.js"></script><script src="js/core/TitleBG.js"></script><script src="js/core/Collide.js"></script><script src="js/core/Input.js"></script><script src="js/core/Touch.js"></script><script src="js/core/DeviceHelp.js"></script>
+<script src="js/core/AudioFX.js"></script><script src="js/core/Canopy.js"></script><script src="js/core/EnvFX.js"></script><script src="js/core/Assets.js"></script><script src="js/core/Renderer2D.js"></script><script src="js/core/AsciiFX.js"></script>
+<script src="js/systems/Soul.js"></script><script src="js/systems/Upgrades.js"></script><script src="js/systems/Save.js"></script>
+<script src="js/data/lore.js"></script><script src="js/data/world.js"></script><script src="js/data/items.js"></script>
+<script src="js/entities/Entity.js"></script><script src="js/entities/Projectile.js"></script><script src="js/entities/Player.js"></script>
+<script src="js/entities/bosses/Boss.js"></script><script src="js/entities/bosses/Bosses.js"></script>
+<script src="js/scenes/ArenaScene.js"></script><script src="js/scenes/CutsceneScene.js"></script>
+<script src="js/scenes/WorldScene.js"></script><script src="js/entities/Foes.js"></script><script src="js/scenes/MenuScenes.js"></script>
+<script src="js/core/Game.js"></script><script src="js/core/Settings.js"></script><script src="js/main.js"></script>
+</body></html>
