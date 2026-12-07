@@ -143,6 +143,11 @@ Cappella, cortile e arena del boss usano ora le illustrazioni `cappella_iniziale
 - I nemici comuni (`Minion`) ora rispettano `Z.col`.
 - Le immagini hanno ancora la filigrana «DreaminaAI» in basso a destra e il badge «AI» in alto a sinistra: sostituisci i file con le versioni pulite quando le hai (stesso nome, stesse proporzioni, le collisioni restano valide).
 
+## Palazzo di Vetro e atlante
+- La mappa [mappa.jpeg](./mappa.jpeg) è lo sfondo dell’atlante in gioco; i collegamenti, la selezione con frecce/click e la scheda della zona restano interattivi.
+- Dal Santuario del Legame si entra nella `foresta_pt1`; il cancello, le uscite e i portali del percorso si attivano con **E**.
+- Nella prima radura sono presenti i folletti corazzati e la Druida Corazzata. Gli sprite ritagliati si trovano in `assets/sprites/`; le chiome delle due scene forestali usano collisioni separate dal livello di occlusione semitrasparente.
+
 ## Salice piangente e atmosfera per zona (v0.1.8)
 - **Salice piangente** (`Canopy.js`, `style: 'willow'`): dopo il risveglio del Cristallo l'albero al centro del Corridoio delle Prove rifiorisce come un salice: cupola di foglie strette verde-argento e tende di rami (`strands`) che pendono fino a terra, ondeggiano col vento e sbocciano dall'alto verso il basso. Davanti al tronco le tende sono più corte, così il tronco resta visibile. Parametri in `Z.canopy` di `tut_2` (`crown` = cupola, `ground` = dove arrivano le tende, `strands` / `dome` = quantità). Le altre chiome (Santuario) restano come prima.
 - **Particelle ASCII per zona** (`AsciiFX.ATMOS` + `AsciiFX.Ambient`): niente più mix casuale su tutto lo schermo. Ogni zona ha un profilo con vento, colori e fonti: ogni effetto nasce dalla sua fonte (vetrate, candele, altare, chioma, portali, cristallo) e segue il vento della zona (la stessa raffica che muove il salice).
@@ -180,6 +185,13 @@ Nuovo percorso: **cappella (`tut_1`, arco a Sud) → Ponte del Fiume Nero (`fore
   - `Z.fog`: nebbia bassa che scorre piano; usata al Crocevia delle Lanterne. Opzioni: `rgb`, `alpha`, `speed`, `count`, `box`, `size`.
   - Sono sempre attivi (scenografia). Con `awakeOnly: true` nella config compaiono solo a Cristallo acceso.
 - Non coperto: la versione 3D non mostra chiome, acqua né nebbia.
+
+## Palazzo di Vetro
+Il nuovo percorso parte dalla stradina a Ovest del **Santuario del Legame** e attraversa `foresta_pt1` → `foresta_pt2` → `ingresso_giardino` → `via_reale` → `giardini_centro`. Dai Giardini si dirama a Ovest nel `labirinto` e a Est nella `cupola_di_vetro`; il ramo orientale prosegue attraverso i due portali fino alla `arena_boss_regina_rose`.
+- I 13 fondali sono in `assets/backgrounds/` e si caricano alla prima visita; sono usati sia dal gioco 2D sia dal 3D.
+- Ogni stanza illustrata definisce `art: true` e un `col` dedicato in `js/data/palazzo.js`. Le coordinate partono dall'anteprima 1280×720 e `PALAZZO_K` le converte nel mondo 1920×1080. **F2** mostra il perimetro camminabile, gli ostacoli e le sagome di profondità.
+- Cancello, passaggi e portali si attivano con **E** vicino alla soglia; le uscite permettono anche di tornare indietro. La mappa **N** mostra il grafo dedicato del Palazzo mentre ci si trova in una delle sue stanze.
+- La Regina delle Rose usa il sistema boss esistente (`ReginaRose` in `Bosses.js`) e la scelta Purifica/Assorbi dopo lo scontro.
 
 ## IA dei nemici e combattimento del Custode
 - **`js/entities/Foes.js`** (nuovo) aggiunge tre stili a `Minion`, senza toccare gli altri (dash, leap, ring, sniper, blink, fan):

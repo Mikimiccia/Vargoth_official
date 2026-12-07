@@ -2,7 +2,7 @@
 // Pre-cache solo del "guscio" (HTML, CSS, JS, icone): sprite, fondali e musiche NON si scaricano qui, per non
 // competere con Preload.js (che le scarica subito, in parallelo e con priorità); vengono salvati in cache man mano.
 // Cambia CACHE a ogni versione, altrimenti i dispositivi tengono i file vecchi.
-const CACHE = 'vhargoth-v0.5.5';
+const CACHE = 'vhargoth-v0.5.7';
 const SHELL = [
 "./",
 "index.html",
@@ -26,6 +26,7 @@ const SHELL = [
 "js/data/items.js",
 "js/data/lore.js",
 "js/data/world.js",
+"js/data/palazzo.js",
 "js/entities/Entity.js",
 "js/entities/Foes.js",
 "js/entities/Player.js",
